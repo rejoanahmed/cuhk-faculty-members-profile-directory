@@ -8,6 +8,7 @@ from typing import Dict, List
 
 from .departments.architecture import ArchitectureScraper
 from .departments.economics import EconomicsScraper
+from .departments.geography import GeographyScraper
 from .utils.data_utils import DataUtils
 
 
@@ -22,8 +23,8 @@ class CUHKScraper:
         self.department_scrapers = {
             'architecture': ArchitectureScraper(use_selenium=use_selenium),
             'economics': EconomicsScraper(use_selenium=use_selenium),
+            'geography': GeographyScraper(use_selenium=use_selenium),
             # Add other departments as they're implemented
-            # 'geography': GeographyScraper(use_selenium=use_selenium),
             # etc.
         }
 
