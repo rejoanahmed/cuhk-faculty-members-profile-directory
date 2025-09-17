@@ -17,29 +17,29 @@ class DataUtils:
         if not data:
             print("No data to save")
             return
-        
+
         # Create department-specific directory if specified
         if department_name:
             dept_dir = f"output/departments/{department_name.lower().replace(' ', '_').replace('-', '_')}"
             os.makedirs(dept_dir, exist_ok=True)
             filename = os.path.join(dept_dir, os.path.basename(filename))
-        
+
         # Get all unique keys from all dictionaries
         all_keys = set()
         for item in data:
             all_keys.update(item.keys())
-        
+
         # Define the order of columns
         column_order = ['name', 'position', 'email', 'phone', 'office', 'website', 'education', 'research_interests', 'qualifications', 'department', 'type', 'source_url']
         ordered_keys = [key for key in column_order if key in all_keys]
         remaining_keys = [key for key in all_keys if key not in ordered_keys]
         fieldnames = ordered_keys + sorted(remaining_keys)
-        
+
         with open(filename, 'w', newline='', encoding='utf-8') as csvfile:
             writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
             writer.writeheader()
             writer.writerows(data)
-        
+
         print(f"Data saved to {filename}")
 
     @staticmethod
@@ -48,60 +48,66 @@ class DataUtils:
         if not data:
             print("No data to save")
             return
-        
+
         # Create department-specific directory if specified
         if department_name:
             dept_dir = f"output/departments/{department_name.lower().replace(' ', '_').replace('-', '_')}"
             os.makedirs(dept_dir, exist_ok=True)
             filename = os.path.join(dept_dir, os.path.basename(filename))
-        
+
         # Convert to DataFrame for easier markdown generation
         df = pd.DataFrame(data)
-        
+
         # Reorder columns if they exist
         column_order = ['name', 'position', 'email', 'phone', 'office', 'website', 'education', 'research_interests', 'qualifications', 'department', 'type']
         existing_columns = [col for col in column_order if col in df.columns]
         other_columns = [col for col in df.columns if col not in existing_columns and col != 'source_url']
         final_columns = existing_columns + other_columns
-        
+
         # Select and reorder columns
         df_display = df[final_columns]
-        
+
         # Fill NaN values with empty strings
         df_display = df_display.fillna('')
-        
+
         # Generate markdown
         if department_name:
             markdown_content = f"# {department_name} Faculty Directory\n\n"
         else:
             markdown_content = f"# CUHK Social Science Faculty Directory\n\n"
-        
+
         markdown_content += f"Total entries: {len(data)}\n\n"
-        
+
         # Group by department
         departments = df_display['department'].unique() if 'department' in df_display.columns else ['Unknown']
-        
+
         for dept in sorted(departments):
             if 'department' in df_display.columns:
                 dept_data = df_display[df_display['department'] == dept]
             else:
                 dept_data = df_display
-            
+
             if not department_name:  # Only show department headers for combined reports
                 markdown_content += f"## {dept}\n\n"
-            
+
             markdown_content += f"**{len(dept_data)} members**\n\n"
-            
+
             # Create table
             markdown_content += dept_data.to_markdown(index=False)
             markdown_content += "\n\n"
-            
+
             if not department_name:
                 markdown_content += "---\n\n"
-        
+
+        # Add timestamp for markdown files
+        from datetime import datetime
+        timestamp = datetime.now().strftime("%B %d, %Y")
+        markdown_content += f"\n\n*Last Updated: {timestamp}*\n"
+        markdown_content += "*Compiled for academic and research purposes*\n"
+
         with open(filename, 'w', encoding='utf-8') as f:
             f.write(markdown_content)
-        
+
         print(f"Markdown report saved to {filename}")
 
     @staticmethod

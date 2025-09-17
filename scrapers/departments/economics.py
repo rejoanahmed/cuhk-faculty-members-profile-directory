@@ -22,10 +22,10 @@ class EconomicsScraper(BaseDepartmentScraper):
     def scrape_faculty(self) -> List[Dict]:
         """Scrape Department of Economics Faculty"""
         print(f"Scraping {self.department_name}...")
-        
+
         url = "https://www.econ.cuhk.edu.hk/en/about/people/faculty/regular-faculty-members/"
         print(f"  Scraping faculty: {url}")
-        
+
         # Economics page uses infinite scrolling - need Selenium
         if not self.web_utils.use_selenium:
             print("    Economics page uses infinite scrolling - switching to Selenium")
@@ -33,48 +33,48 @@ class EconomicsScraper(BaseDepartmentScraper):
             use_temp_selenium = True
         else:
             use_temp_selenium = False
-        
+
         try:
             # Get page with Selenium and handle infinite scrolling
             self.web_utils.driver.get(url)
             time.sleep(3)  # Wait for initial load
-            
+
             # Scroll down multiple times to load all faculty
             last_count = 0
             scroll_attempts = 0
             max_scrolls = 10
-            
+
             while scroll_attempts < max_scrolls:
                 # Scroll to bottom
                 self.web_utils.driver.execute_script("window.scrollTo(0, document.body.scrollHeight);")
                 time.sleep(2)  # Wait for content to load
-                
+
                 # Check if new content loaded
                 current_html = self.web_utils.driver.page_source
                 soup = BeautifulSoup(current_html, 'lxml')
-                
+
                 faculty_section = soup.find('section', class_='section faculty__list scroll-list')
                 if faculty_section:
                     current_count = len(faculty_section.find_all('a', class_='faculty__item'))
                     print(f"    After scroll {scroll_attempts + 1}: {current_count} faculty items")
-                    
+
                     if current_count == last_count:
                         # No new content loaded, we're done
                         break
                     last_count = current_count
-                
+
                 scroll_attempts += 1
-            
+
             # Final parse with all content loaded
             html = self.web_utils.driver.page_source
             soup = BeautifulSoup(html, 'lxml')
-            
+
         except Exception as e:
             print(f"    Error with Selenium scrolling: {e}")
             # Fallback to regular request
             soup = self.web_utils.get_page_content(url, use_selenium=False)
             use_temp_selenium = False
-        
+
         try:
             if not soup:
                 return []
@@ -158,9 +158,9 @@ class EconomicsScraper(BaseDepartmentScraper):
                 except Exception as e:
                     print(f"    Error processing faculty item {i}: {e}")
                     continue
-            
+
             return faculty_list
-            
+
         finally:
             # Clean up temporary Selenium if we created it
             if use_temp_selenium and hasattr(self.web_utils, 'driver'):
