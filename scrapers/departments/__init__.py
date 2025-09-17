@@ -3,7 +3,7 @@ Department-specific scrapers
 """
 
 from .architecture import ArchitectureScraper
-# from .economics import EconomicsScraper
+from .economics import EconomicsScraper
 # from .geography import GeographyScraper
 # from .governance import GovernanceScraper
 # from .journalism import JournalismScraper
@@ -11,4 +11,4 @@ from .architecture import ArchitectureScraper
 # from .social_work import SocialWorkScraper
 # from .sociology import SociologyScraper
 
-__all__ = ['ArchitectureScraper']
+__all__ = ['ArchitectureScraper', 'EconomicsScraper']

@@ -7,6 +7,7 @@ import time
 from typing import Dict, List
 
 from .departments.architecture import ArchitectureScraper
+from .departments.economics import EconomicsScraper
 from .utils.data_utils import DataUtils
 
 
@@ -20,8 +21,8 @@ class CUHKScraper:
         # Initialize department scrapers
         self.department_scrapers = {
             'architecture': ArchitectureScraper(use_selenium=use_selenium),
+            'economics': EconomicsScraper(use_selenium=use_selenium),
             # Add other departments as they're implemented
-            # 'economics': EconomicsScraper(use_selenium=use_selenium),
             # 'geography': GeographyScraper(use_selenium=use_selenium),
             # etc.
         }
