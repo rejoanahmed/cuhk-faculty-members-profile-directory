@@ -76,7 +76,7 @@ class BaseDepartmentScraper(ABC):
 
         # Clean department name for directory and files
         dept_name = self.department_name.lower().replace(' ', '_').replace('-', '_')
-        
+
         # Save to department-specific files with standard naming
         DataUtils.save_to_csv(data, "faculty.csv", self.department_name)
         DataUtils.save_to_markdown(data, "faculty.md", self.department_name)
