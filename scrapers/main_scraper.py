@@ -11,6 +11,7 @@ from .departments.economics import EconomicsScraper
 from .departments.geography import GeographyScraper
 from .departments.governance import GovernanceScraper
 from .departments.journalism import JournalismScraper
+from .departments.psychology import PsychologyScraper
 from .utils.data_utils import DataUtils
 
 
@@ -28,6 +29,7 @@ class CUHKScraper:
             'geography': GeographyScraper(use_selenium=use_selenium),
             'governance': GovernanceScraper(use_selenium=use_selenium),
             'journalism': JournalismScraper(use_selenium=use_selenium),
+            'psychology': PsychologyScraper(use_selenium=use_selenium),
             # Add other departments as they're implemented
             # etc.
         }

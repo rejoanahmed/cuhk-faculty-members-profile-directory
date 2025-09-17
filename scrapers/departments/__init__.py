@@ -7,8 +7,8 @@ from .economics import EconomicsScraper
 from .geography import GeographyScraper
 from .governance import GovernanceScraper
 from .journalism import JournalismScraper
-# from .psychology import PsychologyScraper
+from .psychology import PsychologyScraper
 # from .social_work import SocialWorkScraper
 # from .sociology import SociologyScraper
 
-__all__ = ['ArchitectureScraper', 'EconomicsScraper', 'GeographyScraper', 'GovernanceScraper', 'JournalismScraper']
+__all__ = ['ArchitectureScraper', 'EconomicsScraper', 'GeographyScraper', 'GovernanceScraper', 'JournalismScraper', 'PsychologyScraper']
