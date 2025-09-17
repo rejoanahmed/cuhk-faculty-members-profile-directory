@@ -66,6 +66,47 @@ class BaseDepartmentScraper(ABC):
 
         return profile_data
 
+    def save_department_data(self, data: List[Dict]) -> None:
+        """Save department data to its own directory"""
+        if not data:
+            print("No data to save")
+            return
+        
+        from ..utils.data_utils import DataUtils
+        
+        # Clean department name for directory
+        dept_name = self.department_name.lower().replace(' ', '_').replace('-', '_')
+        
+        # Save to department-specific files
+        DataUtils.save_to_csv(data, f"{dept_name}_faculty.csv", self.department_name)
+        DataUtils.save_to_markdown(data, f"{dept_name}_faculty.md", self.department_name)
+        
+        # Print statistics
+        DataUtils.print_stats(data)
+    
+    def test_scraper(self) -> List[Dict]:
+        """Test this department scraper in isolation"""
+        print(f"🧪 Testing {self.department_name} scraper in isolation...")
+        
+        try:
+            data = self.scrape_faculty()
+            
+            if data:
+                print(f"✅ Successfully scraped {len(data)} faculty members")
+                self.save_department_data(data)
+                print(f"📁 Results saved in output/departments/{self.department_name.lower().replace(' ', '_').replace('-', '_')}/")
+            else:
+                print(f"⚠️  No data found for {self.department_name}")
+            
+            return data
+            
+        except Exception as e:
+            print(f"❌ Error testing {self.department_name}: {e}")
+            return []
+        
+        finally:
+            self.close()
+    
     def close(self):
         """Close web utils resources"""
         self.web_utils.close()
