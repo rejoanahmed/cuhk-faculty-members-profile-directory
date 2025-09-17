@@ -176,55 +176,55 @@ class PsychologyScraper(BaseDepartmentScraper):
 
         if values_content:
             import re
-            
+
             # Try different HTML structures
             parsed_data = self._parse_contact_content(values_content)
             profile_data.update(parsed_data)
 
         return profile_data
-    
+
     def _parse_contact_content(self, values_content) -> Dict:
         """Parse contact information from different HTML structures"""
         import re
         parsed_data = {}
-        
+
         # Structure 1: <p> with <br> tags (most common)
         p_elem = values_content.find('p')
         if p_elem:
             parsed_data.update(self._parse_p_structure(p_elem))
-        
+
         # Structure 2: <header> with <div> tags
         header_elem = values_content.find('header')
         if header_elem:
             parsed_data.update(self._parse_header_structure(header_elem))
-        
+
         # Structure 3: <table> with <tr><td> rows
         table_elem = values_content.find('table')
         if table_elem:
             parsed_data.update(self._parse_table_structure(table_elem))
-        
+
         # Extract email and website from any links in the content
         self._extract_links_from_content(values_content, parsed_data)
-        
+
         return parsed_data
-    
+
     def _parse_p_structure(self, p_elem) -> Dict:
         """Parse <p> with <br> structure like Angela, Julian"""
         import re
         data = {}
-        
+
         content_html = str(p_elem)
         lines = re.split(r'<br\s*/?>', content_html)
-        
+
         cleaned_lines = []
         for line in lines:
             cleaned_line = self.web_utils.clean_text(line)
             if cleaned_line:
                 cleaned_lines.append(cleaned_line)
-        
+
         for i, line in enumerate(cleaned_lines):
             line_lower = line.lower()
-            
+
             if i == 0 and any(degree in line for degree in ['Ph.D.', 'BSocSc', 'MA', 'MSc', 'PsyD', 'DClinPsy']):
                 data['qualifications'] = line
             elif i == 1 and any(title in line for title in ['Professor', 'Lecturer', 'Assistant', 'Associate']):
@@ -239,22 +239,22 @@ class PsychologyScraper(BaseDepartmentScraper):
                         data['phone'] = number
                     else:
                         data['fax'] = number
-        
+
         return data
-    
+
     def _parse_header_structure(self, header_elem) -> Dict:
         """Parse <header> with <div> structure like Fanny"""
         import re
         data = {}
-        
+
         divs = header_elem.find_all('div')
         for i, div in enumerate(divs):
             text = self.web_utils.clean_text(div.get_text())
             if not text or text == ' ':
                 continue
-                
+
             text_lower = text.lower()
-            
+
             if i == 0 and any(degree in text for degree in ['Ph.D.', 'BSocSc', 'MA', 'MSc', 'PsyD', 'DClinPsy']):
                 data['qualifications'] = text
             elif any(title in text for title in ['Professor', 'Lecturer', 'Assistant', 'Associate']):
@@ -269,14 +269,14 @@ class PsychologyScraper(BaseDepartmentScraper):
                         data['phone'] = number
                     else:
                         data['fax'] = number
-        
+
         return data
-    
+
     def _parse_table_structure(self, table_elem) -> Dict:
         """Parse <table> with <tr><td> structure like Chui-De"""
         import re
         data = {}
-        
+
         rows = table_elem.find_all('tr')
         for i, row in enumerate(rows):
             td = row.find('td')
@@ -284,9 +284,9 @@ class PsychologyScraper(BaseDepartmentScraper):
                 text = self.web_utils.clean_text(td.get_text())
                 if not text:
                     continue
-                    
+
                 text_lower = text.lower()
-                
+
                 if i == 0 and any(degree in text for degree in ['Ph.D.', 'BSocSc', 'MA', 'MSc', 'PsyD', 'DClinPsy']):
                     data['qualifications'] = text
                 elif any(title in text for title in ['Professor', 'Lecturer', 'Assistant', 'Associate']):
@@ -303,9 +303,9 @@ class PsychologyScraper(BaseDepartmentScraper):
                             data['phone'] = number
                         else:
                             data['fax'] = number
-        
+
         return data
-    
+
     def _extract_links_from_content(self, content, data: Dict):
         """Extract email and website links from any structure"""
         # Extract email from mailto links
@@ -316,7 +316,7 @@ class PsychologyScraper(BaseDepartmentScraper):
                 if email and '@' in email:
                     data['email'] = email
                     break
-        
+
         # Extract website from http links
         web_links = content.find_all('a', href=lambda x: x and x.startswith('http'))
         if web_links and 'website' not in data:
